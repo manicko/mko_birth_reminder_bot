@@ -70,7 +70,7 @@ class QuoteFetcher:
         url = 'https://ru.citaty.net/tsitaty/sluchainaia-tsitata/'
         try:
 
-            # async with self.session.get(url) as response: - not working with tests
+            # async with self.session.get(url) as response: #- not working with tests
                 response = await self.session.get(url)
                 if response.status != 200:
                     logger.error(f"HTTP Error {response.status}")

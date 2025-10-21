@@ -7,7 +7,7 @@ from mko_birth_reminder_bot.core.utils import (rows_to_dict_list)
 from .test_data import TestData
 import mko_birth_reminder_bot.core.errors as errors
 from pathlib import Path
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 
 class TestConfig:
@@ -241,6 +241,7 @@ class TestTGUser:
             pytest.fail(f"Fail to del_info: {e}")
 
 
+
 @pytest.mark.asyncio(scope="class")
 class TestQFetch:
 
@@ -252,8 +253,9 @@ class TestQFetch:
         assert len(q) > 0
 
 
-    async def test_get_random_quote_allowed(self, quote_fetcher):
-        """Mock test get allowed author quote."""
+    async def test_get_random_quote_allowed(self,quote_fetcher):
+        """Mock test for fetching an allowed author quote."""
+
         mock_session = AsyncMock()
         response_mock = AsyncMock()
         response_mock.status = 200
@@ -313,3 +315,4 @@ class TestQFetch:
         quote = await quote_fetcher.get_random_quote()
 
         assert quote is None
+
