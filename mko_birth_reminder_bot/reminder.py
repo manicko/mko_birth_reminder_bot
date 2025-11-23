@@ -12,7 +12,6 @@ from typing import Optional, Union
 from mko_birth_reminder_bot.core import CONFIG, TGUsers, TGUserData
 from mko_birth_reminder_bot.quotes import QuoteFetcher
 
-
 logger = logging.getLogger(__name__)
 
 STATE_FILE = CONFIG.REMINDER.state_file
@@ -21,6 +20,7 @@ TRIGGER_ARGS = CONFIG.REMINDER.trigger
 COLUMNS_TO_SEND = CONFIG.REMINDER.columns_to_send
 scheduler: AsyncIOScheduler | None = None
 SEND_QUOTES = CONFIG.QUOTES.send_quotes
+
 
 def save_state(last_run: datetime) -> None:
     """
@@ -95,7 +95,6 @@ async def generate_msgs(queue: asyncio.Queue, date: Union[datetime, None] = None
                 await queue.put((user_id, msg))
 
 
-
 async def process_msgs(client: TelegramClient, queue: asyncio.Queue) -> None:
     """
     Processes and sends messages from the queue.
@@ -148,6 +147,9 @@ async def check_missed_run(client: TelegramClient) -> None:
     Args:
         client (TelegramClient): The Telegram client.
     """
+    if not client.is_connected():
+        logger.info("Client disconnected. Attempting to reconnect...")
+        await client.connect()
     tz = pytz.timezone(TIMEZONE)
     now = datetime.now(tz)
     last_run = load_state() or now
@@ -167,6 +169,9 @@ async def task_to_run(client: TelegramClient) -> None:
     Args:
         client (TelegramClient): The Telegram client.
     """
+    if not client.is_connected():
+        logger.info("Client disconnected. Attempting to reconnect...")
+        await client.connect()
     tz = pytz.timezone(TIMEZONE)
     now = datetime.now(tz)
     await main_reminder(client)
